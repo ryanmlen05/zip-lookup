@@ -80,11 +80,15 @@ The end-to-end tests exercise the ZIP API through the real Nest application and 
 
 ## Design Decisions
 
-The ZIP dataset is loaded through an explicit `npm run import:zips` command rather than automatically at application startup. This keeps database initialization separate from starting the API and makes imports intentional and repeatable.
+I chose TypeORM for database access because it integrates cleanly with NestJS's module and dependency injection model and provides straightforward entity and repository abstractions for this small relational service.
+
+The ZIP dataset is loaded through an explicit `npm run import:zips` command rather than automatically at application startup. This keeps data ingestion separate from starting the API and makes imports intentional and repeatable.
 
 For this take-home, TypeORM's `synchronize` option creates the database schema to keep local setup simple. In a production application, I would use database migrations instead.
 
-The frontend validates ZIP input before making a request, while the backend also validates independently so the API does not depend on frontend validation.
+The frontend validates ZIP input before making a request, while the backend also validates independently so the API does not depend on frontend validation. The API returns `400` for malformed ZIP input and reserves `404` for well-formed ZIP codes that are not present in the dataset.
+
+ZIP codes are stored as strings and used as the primary key because they are identifiers rather than numeric values, which also preserves leading zeros. The supplied dataset contains duplicate ZIP codes, so the importer keeps the first occurrence to maintain one record per ZIP. In a production system, I would confirm with the data provider or product owner which city should be used when a ZIP code maps to multiple cities.
 
 ### Stretch Goal: Safe Re-import
 
